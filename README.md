@@ -2,11 +2,21 @@
 
 Görüntü işleme dersi projesi.
 
-## Şu an yapabildikleri
+## Özellikler
 - Galeriden veya kameradan fotoğraf alma
-- Gri tonlama, Gaussian bulanıklaştırma
-- Histogram eşitleme, Canny kenar tespiti
+- Gri tonlama, bulanıklaştırma, histogram eşitleme, Canny
+- YOLO ile araç tespiti
+- CLIP ile marka ve model tahmini
+- HSV ile renk tahmini
+- YOLO ile plaka gizleme
+- Dayanıklılık laboratuvarı
+- İki araç karşılaştırma ve öneri
 
 ## Çalıştırma
+```
 pip install -r requirements.txt
 streamlit run app.py
+```
+
+## Notlar
+Teknik bilgiler, tüketim ve konfor değerleri yaklaşıktır.
