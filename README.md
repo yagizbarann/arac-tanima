@@ -104,6 +104,8 @@ deney.py         dayanıklılık laboratuvarı
 isi.py           ısı haritası
 renk.py          K-Means renk paleti
 tema.py          tasarım
+arkaplan.jpg     arka plan fotoğrafı
+.streamlit/      tema ayarları (config.toml)
 ```
 
 ## ⚠️ Sınırlılıklar
@@ -117,3 +119,4 @@ tema.py          tasarım
 - YOLO: Ultralytics
 - Plaka modeli: morsetechlab/yolov11-license-plate-detection (Hugging Face)
 - CLIP: openai/clip-vit-base-patch32
+- Arka plan fotoğrafı: Unsplash, Alexis AMZ DA CRUZ
