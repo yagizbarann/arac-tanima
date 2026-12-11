@@ -6,7 +6,6 @@ from PIL import Image, ImageOps
 from tanima import ARACLAR, clip_yukle, renk_goster
 from kasa import KASALAR
 from plaka import plaka_bul
-from fiyat import fiyat_araligi
 import re
 
 
@@ -20,7 +19,7 @@ def model_tahmin(araba):
 
 def arac_karti(no, arabayi_bul):
     bilgi = {"Model": "-", "Yıllar": "-", "Motor": "-", "Yakıt": "-",
-             "Güç": "-", "Fiyat": "-", "Taban-tavan": "-"}
+             "Güç": "-", "Fiyat": "-"}
     fiyat = 0
     dosya = st.file_uploader(f"{no}. araç", type=["jpg", "jpeg", "png"], key=f"dosya{no}")
     if dosya is None:
@@ -52,8 +51,7 @@ def arac_karti(no, arabayi_bul):
         secim = st.selectbox("Kasa", list(kasalar), key=f"kasa{no}")
         ilk, son, motor, guc = kasalar[secim]
         bilgi.update({"Yıllar": f"{ilk}-{son}", "Motor": motor,
-                      "Yakıt": motor.split()[-1], "Güç": guc})
-        bilgi["Taban-tavan"] = fiyat_araligi(ad, secim)
+                      "Yakıt": motor.split()[-1], "Güç": guc})    
         sahibinden = f"https://www.sahibinden.com/{adres}?a5_min={ilk}&a5_max={son}"
         arabam = f"https://www.arabam.com/ikinci-el/otomobil/{adres}?minyear={ilk}&maxyear={son}"
         if fiyat:
@@ -76,8 +74,6 @@ def karsilastir_goster(arabayi_bul):
         iki, _ = arac_karti(2, arabayi_bul)
 
     st.subheader("Karşılaştırma")
-    bir.pop("Taban-tavan", None)
-    iki.pop("Taban-tavan", None)
     st.table({"Özellik": list(bir), "1. araç": list(bir.values()), "2. araç": list(iki.values())})
     oneri_goster(bir, iki)
 

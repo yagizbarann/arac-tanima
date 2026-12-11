@@ -1,4 +1,3 @@
-from fiyat import fiyat_araligi
 import streamlit as st
 
 # yıl aralığı + örnek bir motor seçeneği (motor, güç)
@@ -18,7 +17,7 @@ KASALAR = {
         "İlk kasa (2015-2020)": (2015, 2020, "1.4 Fire benzin", "95 hp"),
         "Makyajlı (2020-2026)": (2020, 2026, "1.4 Fire benzin", "95 hp"),
     }),
-        "Toyota Corolla": ("toyota-corolla", {
+    "Toyota Corolla": ("toyota-corolla", {
         "E170 (2013-2018)": (2013, 2018, "1.6 benzin", "132 hp"),
         "E210 (2019-2026)": (2019, 2026, "1.5-1.6 benzin", "123-132 hp"),
     }),

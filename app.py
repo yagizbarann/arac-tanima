@@ -9,6 +9,8 @@ from deney import deney_goster
 from plaka import plaka_gizle
 from tema import tema_uygula
 from karsilastir import karsilastir_goster
+from isi import isi_goster
+from renk import palet_goster
 
 @st.cache_resource
 def model_yukle():
@@ -34,47 +36,54 @@ def kutu_ciz(dizi, koordinat):
     return kopya
 
 
+st.set_page_config(page_title="Araç Tanıma", page_icon="🚘", layout="wide")
 tema_uygula()
 
 if st.sidebar.radio("Mod", ["Tek araç", "Karşılaştır"]) == "Karşılaştır":
     karsilastir_goster(arabayi_bul)
     st.stop()
-kaynak = st.radio("Fotoğraf kaynağı", ["Galeriden yükle", "Kamera"])
+
+kaynak = st.sidebar.radio("Fotoğraf kaynağı", ["Galeriden yükle", "Kamera"])
 if kaynak == "Kamera":
-    dosya = st.camera_input("Fotoğraf çek")
+    dosya = st.sidebar.camera_input("Fotoğraf çek")
 else:
-    dosya = st.file_uploader("Araç fotoğrafı seç", type=["jpg", "jpeg", "png"])
+    dosya = st.sidebar.file_uploader("Araç fotoğrafı seç", type=["jpg", "jpeg", "png"])
 
-st.sidebar.header("Kenar ayarları")
-alt_esik = st.sidebar.slider("Alt eşik", 0, 255, 50)
-ust_esik = st.sidebar.slider("Üst eşik", 0, 255, 150)
+if dosya is None:
+    st.info("👈 Başlamak için soldan bir araç fotoğrafı yükle.")
+    st.stop()
 
-if dosya is not None:
-    resim = ImageOps.exif_transpose(Image.open(dosya)).convert("RGB")
-    _, kutu = arabayi_bul(resim)
-    resim = plaka_gizle(resim, kutu)
-    dizi = np.array(resim)
+resim = ImageOps.exif_transpose(Image.open(dosya)).convert("RGB")
+_, kutu = arabayi_bul(resim)
+resim = plaka_gizle(resim, kutu)
+dizi = np.array(resim)
+araba, koordinat = arabayi_bul(resim)
+if araba is None:
+    st.warning("Fotoğrafta araç bulunamadı.")
+    st.stop()
 
+sol, sag = st.columns([3, 2], gap="large")
+sol.image(kutu_ciz(dizi, koordinat), caption="Tespit edilen araç")
+with sag:
+    model_adi = tahmin_goster(araba)
+    renk_goster(araba)
+
+t1, t2, t3, t4, t5 = st.tabs(["🔧 Kasa ve ilanlar", "🖼️ Görüntü işleme", "🧪 Laboratuvar", "🔥 Isı haritası", "🎨 Renk paleti"])
+with t1:
+    kasa_goster(model_adi)
+with t2:
+    alt = st.slider("Alt eşik", 0, 255, 50)
+    ust = st.slider("Üst eşik", 0, 255, 150)
     gri = cv2.cvtColor(dizi, cv2.COLOR_RGB2GRAY)
     bulanik = cv2.GaussianBlur(gri, (5, 5), 0)
-    kontrast = cv2.equalizeHist(gri)
-    kenar = cv2.Canny(bulanik, alt_esik, ust_esik)
-
-    st.image(resim, caption="Orijinal fotoğraf")
-    sol, sag = st.columns(2)
-    sol.image(gri, caption="Gri tonlama")
-    sag.image(bulanik, caption="Gaussian bulanıklaştırma")
-    sol.image(kontrast, caption="Histogram eşitleme")
-    sag.image(kenar, caption="Canny kenar tespiti")
-
-    st.subheader("Araç tespiti")
-    araba, koordinat = arabayi_bul(resim)
-    if araba is None:
-        st.warning("Fotoğrafta araç bulunamadı.")
-    else:
-        st.image(kutu_ciz(dizi, koordinat), caption="Tespit edilen araç")
-        st.image(araba, caption="Kırpılan araç")
-        model_adi = tahmin_goster(araba)
-        renk_goster(araba)
-        kasa_goster(model_adi)
-        deney_goster(araba)
+    adimlar = [("Gri tonlama", gri), ("Bulanıklaştırma", bulanik),
+               ("Histogram eşitleme", cv2.equalizeHist(gri)),
+               ("Canny", cv2.Canny(bulanik, alt, ust))]
+    for sutun, (ad, sonuc) in zip(st.columns(4), adimlar):
+        sutun.image(sonuc, caption=ad)
+with t3:
+    deney_goster(araba)
+with t4:
+    isi_goster(araba)
+with t5:
+    palet_goster(araba)
