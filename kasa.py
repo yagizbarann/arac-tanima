@@ -1,6 +1,8 @@
 import streamlit as st
+from kasa_ek import EK
+import torch
+from tanima import clip_yukle
 
-# yıl aralığı + örnek bir motor seçeneği (motor, güç)
 KASALAR = {
     "BMW 3 Series": ("bmw-3-serisi", {
         "E90 (2005-2011)": (2005, 2011, "320d 2.0 dizel", "163-184 hp"),
@@ -32,21 +34,69 @@ KASALAR = {
     }),
 }
 
+KASALAR.update(EK)
 
-def kasa_goster(model_adi):
-    st.subheader("Kasa, özellikler ve fiyatlar")
+
+def slug_bul(ad, adres):
+    if adres:
+        return adres
+    if ad.split()[0] in ("Mercedes", "Tesla", "Togg"):
+        return ""
+    return ad.lower().replace("series", "serisi").replace(" ", "-")
+
+
+def ilan_linkleri(ad, adres, ilk, son, fiyat=0):
+    slug = slug_bul(ad, adres)
+    arama = ad.replace("Series", "Serisi").replace("-Class", " Serisi").replace(" ", "+")
+    if slug:
+        sahibinden = f"https://www.sahibinden.com/{slug}?a5_min={ilk}&a5_max={son}"
+        if fiyat:
+            sahibinden += f"&price_max={fiyat}"
+    else:
+        sahibinden = f"https://www.sahibinden.com/kelime-ile-arama?query_text={arama}"
+    arabam = (f"https://www.arabam.com/ikinci-el/otomobil?searchText={arama}"
+              f"&minyear={ilk}&maxyear={son}")
+    if fiyat:
+        arabam += f"&maxprice={fiyat}"
+    return sahibinden, arabam
+
+
+def kasa_tahmin(araba, ad, kasalar):
+    anahtar = ("kasa", ad, araba.size, hash(araba.tobytes()))
+    if anahtar in st.session_state:
+        return st.session_state[anahtar]
+    model, islemci = clip_yukle()
+    adlar = list(kasalar)
+    toplam = 0
+    with torch.no_grad():
+        for sablon in ("a photo of a {} {}", "a {} {} car"):
+            metinler = [sablon.format(ad, k) for k in adlar]
+            girdi = islemci(text=metinler, images=araba,
+                            return_tensors="pt", padding=True)
+            toplam = toplam + model(**girdi).logits_per_image.softmax(dim=1)[0]
+    skor = (toplam / 2).tolist()
+    en = max(range(len(adlar)), key=lambda i: skor[i])
+    st.session_state[anahtar] = (en, skor[en])
+    return en, skor[en]
+
+
+def kasa_goster(model_adi, araba=None):
+    st.subheader("Kasa ve ilanlar")
     if model_adi not in KASALAR:
         st.info("Bu modelin kasa bilgisi henüz eklenmedi.")
         return
     adres, kasalar = KASALAR[model_adi]
-    secim = st.selectbox("Kasayı seç", list(kasalar))
+    en, guven = 0, 0
+    if araba is not None:
+        en, guven = kasa_tahmin(araba, model_adi, kasalar)
+        st.caption(f"Kasa tahmini: %{guven * 100:.0f} güvenle. Yanlışsa listeden değiştir.")
+    secim = st.selectbox("Kasa", list(kasalar), index=en, key=f"kasa_sec_{model_adi}")
     ilk, son, motor, guc = kasalar[secim]
 
     sol, sag = st.columns(2)
     sol.metric("Örnek motor", motor)
     sag.metric("Güç", guc)
 
-    link = f"https://www.sahibinden.com/{adres}?a5_min={ilk}&a5_max={son}"
-    st.link_button("Sahibinden'de ilanları gör", link)
-    link2 = f"https://www.arabam.com/ikinci-el/otomobil/{adres}?minyear={ilk}&maxyear={son}"
-    st.link_button("Arabam.com'da ilanları gör", link2)
+    sahibinden, arabam = ilan_linkleri(model_adi, adres, ilk, son)
+    st.link_button("Sahibinden'de bu kasayı gör", sahibinden)
+    st.link_button("Arabam.com'da bu kasayı gör", arabam)

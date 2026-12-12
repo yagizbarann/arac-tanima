@@ -4,7 +4,7 @@ import cv2
 import torch
 from PIL import Image, ImageOps
 from tanima import ARACLAR, clip_yukle, renk_goster
-from kasa import KASALAR
+from kasa import KASALAR, ilan_linkleri
 from plaka import plaka_bul
 import re
 
@@ -48,18 +48,17 @@ def arac_karti(no, arabayi_bul):
 
     if ad in KASALAR:
         adres, kasalar = KASALAR[ad]
-        secim = st.selectbox("Kasa", list(kasalar), key=f"kasa{no}")
+        en, _ = kasa_tahmin(araba, ad, kasalar)
+        secim = st.selectbox("Kasa (tahmin, yanlışsa düzelt)", list(kasalar), index=en, key=f"kasa{no}")
         ilk, son, motor, guc = kasalar[secim]
         bilgi.update({"Yıllar": f"{ilk}-{son}", "Motor": motor,
-                      "Yakıt": motor.split()[-1], "Güç": guc})    
-        sahibinden = f"https://www.sahibinden.com/{adres}?a5_min={ilk}&a5_max={son}"
-        arabam = f"https://www.arabam.com/ikinci-el/otomobil/{adres}?minyear={ilk}&maxyear={son}"
-        if fiyat:
-            sahibinden += f"&price_max={fiyat}"
-            arabam += f"&maxprice={fiyat}"
-        st.link_button("Sahibinden", sahibinden)
+                      "Yakıt": motor.split()[-1], "Güç": guc})
+        sahibinden, arabam = ilan_linkleri(ad, adres, ilk, son, fiyat)
+        if sahibinden:
+            st.link_button("Sahibinden", sahibinden)
     else:
-        arabam = f"https://www.arabam.com/ikinci-el/otomobil?searchText={ad.replace(' ', '+')}"
+        arama = ad.replace(" ", "+")
+        arabam = f"https://www.arabam.com/ikinci-el/otomobil?searchText={arama}"
         if fiyat:
             arabam += f"&maxprice={fiyat}"
     st.link_button("Arabam.com", arabam)

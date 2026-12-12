@@ -5,40 +5,84 @@ import torch
 from transformers import CLIPModel, CLIPProcessor
 
 ARACLAR = [
-    "BMW 1 Series", "BMW 3 Series", "BMW 5 Series",
-    "Mercedes A-Class", "Mercedes C-Class", "Mercedes E-Class",
-    "Audi A3", "Audi A4", "Audi A6",
+    "BMW 1 Series", "BMW 3 Series", "BMW 5 Series", "BMW X5",
+    "Mercedes A-Class", "Mercedes C-Class", "Mercedes E-Class", "Mercedes GLC",
+    "Audi A3", "Audi A4", "Audi A6", "Audi Q5",
     "Volkswagen Polo", "Volkswagen Golf", "Volkswagen Passat",
-    "Fiat Egea", "Renault Clio", "Renault Megane",
-    "Toyota Corolla", "Honda Civic", "Ford Focus", "Ford Fiesta",
-    "Hyundai i20", "Opel Astra", "Opel Corsa",
-    "Peugeot 3008", "Dacia Duster", "Togg T10X",
+    "Volkswagen Tiguan", "Volkswagen T-Roc",
+    "Skoda Octavia", "Skoda Superb", "Skoda Fabia", "Seat Leon", "Seat Ibiza",
+    "Fiat Egea", "Fiat Linea", "Fiat Doblo", "Fiat 500",
+    "Renault Clio", "Renault Megane", "Renault Captur", "Renault Fluence",
+    "Dacia Duster", "Dacia Sandero",
+    "Toyota Corolla", "Toyota Yaris", "Toyota C-HR", "Toyota RAV4",
+    "Honda Civic", "Honda CR-V", "Honda Jazz",
+    "Hyundai i10", "Hyundai i20", "Hyundai Elantra", "Hyundai Tucson",
+    "Kia Ceed", "Kia Sportage", "Kia Rio",
+    "Ford Fiesta", "Ford Focus", "Ford Kuga", "Ford Mondeo",
+    "Opel Corsa", "Opel Astra", "Opel Insignia",
+    "Peugeot 208", "Peugeot 301", "Peugeot 3008", "Peugeot 508",
+    "Citroen C3", "Citroen C-Elysee", "Citroen C4",
+    "Nissan Qashqai", "Nissan Juke", "Mazda 3", "Mazda CX-5",
+    "Volvo S60", "Volvo XC60", "Mini Cooper", "Suzuki Vitara",
+    "Tesla Model 3", "Togg T10X",
 ]
 
 
 @st.cache_resource
 def clip_yukle():
-    ad = "openai/clip-vit-base-patch32"
+    ad = "openai/clip-vit-large-patch14"
     return CLIPModel.from_pretrained(ad), CLIPProcessor.from_pretrained(ad)
+
+TAKMA_AD = {
+    "Fiat Egea": "Fiat Tipo",
+    "Togg T10X": "Togg T10X electric SUV",
+}
+
+SABLONLAR = [
+    "a photo of a {}, a type of car",
+    "a photo of the front of a {}",
+    "a photo of a {} on the road",
+    "a {} car",
+]
 
 
 def tahmin_goster(araba):
     model, islemci = clip_yukle()
-    metinler = [f"a photo of a {arac}" for arac in ARACLAR]
-    girdi = islemci(text=metinler, images=araba, return_tensors="pt", padding=True)
+    toplam = 0
     with torch.no_grad():
-        skorlar = model(**girdi).logits_per_image.softmax(dim=1)[0]
+        for sablon in SABLONLAR:
+            adlar = [TAKMA_AD.get(a, a) for a in ARACLAR]
+            metinler = [sablon.format(a) for a in adlar]
+            girdi = islemci(text=metinler, images=araba, return_tensors="pt", padding=True)
+            toplam = toplam + model(**girdi).logits_per_image.softmax(dim=1)[0]
+    skorlar = (toplam / len(SABLONLAR)).tolist()
+
+    markalar = {}
+    for ad, skor in zip(ARACLAR, skorlar):
+        marka = ad.split()[0]
+        markalar[marka] = markalar.get(marka, 0) + skor
+    en_marka = max(markalar, key=markalar.get)
+    marka_guven = markalar[en_marka]
 
     st.subheader("Marka ve model tahmini")
-    en_iyiler = skorlar.topk(3)
-    if en_iyiler.values[0].item() < 0.40:
-        st.warning("Model emin değil. Daha net bir fotoğraf dene.")
-    else:
-        st.success(f"Tahmin: {ARACLAR[en_iyiler.indices[0].item()]}")
+    if marka_guven >= 0.5:
+        adaylar = sorted(
+            [(s, i) for i, (a, s) in enumerate(zip(ARACLAR, skorlar))
+             if a.split()[0] == en_marka], reverse=True)
+        st.success(f"Tahmin: {ARACLAR[adaylar[0][1]]}")
+        st.write(f"**Marka: {en_marka}** (%{marka_guven * 100:.0f})")
+        for skor, sira in adaylar[:3]:
+            pay = skor / marka_guven
+            st.progress(min(pay, 1.0),
+                        text=f"{ARACLAR[sira]}: %{pay * 100:.0f} ({en_marka} içinde)")
+        return ARACLAR[adaylar[0][1]]
 
-    for skor, sira in zip(en_iyiler.values.tolist(), en_iyiler.indices.tolist()):
-        st.progress(skor, text=f"{ARACLAR[sira]}: %{skor * 100:.1f}")
-    return ARACLAR[en_iyiler.indices[0].item()]
+    st.warning("Model emin değil: fotoğraf küçük ya da net değil olabilir. "
+               "En olası üç araç aşağıda.")
+    ilk3 = sorted(zip(skorlar, range(len(ARACLAR))), reverse=True)[:3]
+    for skor, sira in ilk3:
+        st.progress(min(skor, 1.0), text=f"{ARACLAR[sira]}: %{skor * 100:.0f}")
+    return ARACLAR[ilk3[0][1]]
         
 def renk_goster(araba):
     dizi = np.array(araba)

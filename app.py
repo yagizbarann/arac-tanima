@@ -54,6 +54,9 @@ if dosya is None:
     st.stop()
 
 resim = ImageOps.exif_transpose(Image.open(dosya)).convert("RGB")
+if resim.width < 800:
+    oran = 800 / resim.width
+    resim = resim.resize((800, int(resim.height * oran)), Image.LANCZOS)
 _, kutu = arabayi_bul(resim)
 resim = plaka_gizle(resim, kutu)
 dizi = np.array(resim)
@@ -70,7 +73,7 @@ with sag:
 
 t1, t2, t3, t4, t5 = st.tabs(["🔧 Kasa ve ilanlar", "🖼️ Görüntü işleme", "🧪 Laboratuvar", "🔥 Isı haritası", "🎨 Renk paleti"])
 with t1:
-    kasa_goster(model_adi)
+    kasa_goster(model_adi, araba)
 with t2:
     alt = st.slider("Alt eşik", 0, 255, 50)
     ust = st.slider("Üst eşik", 0, 255, 150)
