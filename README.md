@@ -6,7 +6,7 @@
 ![YOLO](https://img.shields.io/badge/YOLO-nesne%20tespiti-orange)
 ![CLIP](https://img.shields.io/badge/CLIP-tahmin-purple)
 
-Görüntü İşleme dersi projesi. Kullanıcı bir araç fotoğrafı yükler veya kamerayla çeker; uygulama aracı bulur, markasını ve modelini tahmin eder, plakasını gizler ve ikinci el araştırması için bilgi sunar.
+Görüntü İşleme dersi projesi. Kullanıcı bir araç fotoğrafı yükler veya kamerayla çeker; uygulama aracı bulur, markasını, modelini ve kasasını tahmin eder, plakasını gizler ve ikinci el araştırması için bilgi sunar. İki aracı yakıt masrafı ve puanlamayla karşılaştırabilir.
 
 ![Giriş sayfası](giris.png)
 
@@ -25,16 +25,18 @@ flowchart LR
     A[Fotoğraf yükle] --> B[YOLO: araç tespiti]
     B --> C[YOLO: plaka bulma ve gizleme]
     C --> D[Araç kırpılır]
-    D --> E[CLIP: marka-model tahmini]
+    D --> E[CLIP: marka ve model tahmini]
     D --> F[HSV ve K-Means: renk analizi]
-    E --> G[Kasa ve ilan bağlantıları]
-    E --> H[Isı haritası]
+    E --> G[Gövde tipi ve kasa tahmini]
+    G --> H[İlan bağlantıları]
+    E --> I[Isı haritası]
+    E --> J[Karşılaştırma ve yolculuk hesabı]
 ```
 
 ## ✨ Özellikler
 
 ### 1. Araç tespiti ve marka-model tahmini
-YOLO fotoğraftaki aracı bulup kutuya alır ve kırpar. CLIP, kırpılan araç ile model listesini karşılaştırır, en olası üç tahmini yüzdeleriyle gösterir. Güven düşükse kullanıcıyı uyarır.
+YOLO fotoğraftaki aracı bulup kutuya alır ve kırpar. CLIP, kırpılan aracı 70 araçlık listeyle karşılaştırır. Önce marka seçilir, sonra o markanın modelleri arasından karar verilir. Gövde tipi (sedan, hatchback, SUV) de tahmin edilip benzer modellerin ayrılmasına yardım eder. Güven düşükse kullanıcı uyarılır, model elle düzeltilebilir.
 
 ![Araç tespiti](tespit.png)
 
@@ -63,12 +65,18 @@ K-Means kümeleme ile aracın baskın renkleri bulunur, renk adı ve yüzdesiyle
 
 ![Renk paleti](palet.png)
 
-### 7. İki araç karşılaştırma
-İki araç yüklenir, model ve kasa seçilir. Tablo, yıllık yakıt masrafı ve basit bir puanlama ile öneri sunulur. Sahibinden ve arabam.com için yıl aralığı ve fiyat sınırı içeren arama bağlantıları oluşturulur.
+### 7. Kasa tahmini ve ilan bağlantıları
+Model tahmin edildikten sonra CLIP, o modelin kasalarından (nesillerinden) hangisine benzediğini tahmin eder. Kullanıcı kasayı listeden değiştirebilir. Seçilen kasanın model yılı aralığı, motor ve güç bilgisi gösterilir; Sahibinden ve arabam.com için arama bağlantıları üretilir. 70 aracın hepsi için kasa bilgisi tanımlıdır.
+
+### 8. İki araç karşılaştırma ve yolculuk hesaplayıcı
+İki araç yüklenir, model ve kasa seçilir. Tablo; yıllık yakıt (benzin, dizel) veya elektrik masrafını ve basit bir puanlamayı (fiyat, masraf, konfor, model yılı) gösterir. Yolculuk hesaplayıcı, girilen mesafede harcanan yakıt ya da enerjiyi ve maliyeti hesaplar. Elektrikli araçlarda batarya kapasitesine göre menzil ve şarj sayısı da çıkar.
 
 ![Karşılaştırma 1](karsilastirma1.png)
 
 ![Karşılaştırma 2](karsilastirma2.png)
+
+### 9. Referans fotoğrafla eşleştirme (isteğe bağlı)
+CLIP'in tanımadığı yeni modeller için `referans/Model_Adi/` klasörüne örnek fotoğraflar konabilir. Yüklenen fotoğraf bu referanslarla karşılaştırılır, benzerlik yeterliyse model buna göre belirlenir. Telif nedeniyle bu klasör depoya dahil edilmemiştir.
 
 ## 🧰 Kullanılan yöntemler
 
@@ -77,9 +85,10 @@ K-Means kümeleme ile aracın baskın renkleri bulunur, renk adı ve yüzdesiyle
 | Arayüz | Streamlit |
 | Temel görüntü işleme | OpenCV: gri tonlama, Gaussian, histogram eşitleme, Canny, CLAHE |
 | Araç ve plaka tespiti | YOLO (Ultralytics) |
-| Marka-model tahmini | CLIP (Hugging Face Transformers) |
+| Marka, model ve kasa tahmini | CLIP (Hugging Face Transformers), gövde tipi ağırlıklandırması |
 | Renk analizi | HSV renk uzayı, K-Means (scikit-learn) |
 | Açıklanabilirlik | Occlusion sensitivity ısı haritası |
+| Yeni modeller için | Referans fotoğraf eşleştirme (CLIP görüntü vektörleri) |
 
 ## 🚀 Kurulum
 
@@ -96,10 +105,13 @@ streamlit run app.py
 
 ```
 app.py           ana uygulama ve sayfa düzeni
-tanima.py        CLIP ile tahmin, HSV renk tahmini
+tanima.py        CLIP ile model tahmini, gövde tipi, HSV renk tahmini
+kasa.py          kasa tahmini ve ilan bağlantıları
+kasa_ek.py       diğer araçların kasa bilgileri
 plaka.py         plaka bulma ve bulanıklaştırma
-kasa.py          kasa bilgileri ve ilan bağlantıları
 karsilastir.py   iki araç karşılaştırma ve öneri
+yolculuk.py      yolculuk, yakıt ve menzil hesabı
+referans.py      referans fotoğraf eşleştirme
 deney.py         dayanıklılık laboratuvarı
 isi.py           ısı haritası
 renk.py          K-Means renk paleti
@@ -109,14 +121,15 @@ arkaplan.jpg     arka plan fotoğrafı
 ```
 
 ## ⚠️ Sınırlılıklar
-- Model yalnızca tanımlı araç listesindeki modelleri tanır.
-- Model yılı fotoğraftan tahmin edilmez, kasa kullanıcı tarafından seçilir.
-- Teknik bilgiler, tüketim ve konfor değerleri yaklaşıktır.
+- Model yalnızca tanımlı 70 araçlık listedeki modelleri tanır. Listede olmayan araçlarda en benzeyenini seçer.
+- CLIP yeni çıkan modelleri (ör. Togg) iyi tanımaz. Bunun için referans fotoğraf yöntemi eklenmiştir.
+- Kasa ve gövde tipi tahmini kabadır, kullanıcı düzeltebilir. Küçük ve net olmayan fotoğraflarda hata artar.
+- Teknik bilgiler, tüketim ve konfor değerleri yaklaşıktır. Elektrik fiyatı ev şarjı varsayımıdır.
 - Fiyatlar otomatik çekilmez, ilan sitelerine arama bağlantısı verilir.
 - Öneri, yapay zekâ değil basit bir ağırlıklı puanlama formülüdür.
 
 ## 🙏 Kaynaklar
 - YOLO: Ultralytics
 - Plaka modeli: morsetechlab/yolov11-license-plate-detection (Hugging Face)
-- CLIP: openai/clip-vit-base-patch32
+- CLIP: openai/clip-vit-large-patch14
 - Arka plan fotoğrafı: Unsplash, Alexis AMZ DA CRUZ

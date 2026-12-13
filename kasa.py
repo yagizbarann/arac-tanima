@@ -20,6 +20,7 @@ KASALAR = {
         "Makyajlı (2020-2026)": (2020, 2026, "1.4 Fire benzin", "95 hp"),
     }),
     "Toyota Corolla": ("toyota-corolla", {
+        "E150 (2007-2013)": (2007, 2013, "1.33 benzin", "99 hp"),
         "E170 (2013-2018)": (2013, 2018, "1.6 benzin", "132 hp"),
         "E210 (2019-2026)": (2019, 2026, "1.5-1.6 benzin", "123-132 hp"),
     }),
@@ -35,7 +36,23 @@ KASALAR = {
 }
 
 KASALAR.update(EK)
-
+KASALAR["Tesla Model 3"] = ("", {
+    "Model 3 (2019-2023)": (2019, 2023, "Arkadan itişli elektrik", "283 hp"),
+    "Model 3 Highland (2023-2026)": (2023, 2026, "Arkadan itişli elektrik", "283 hp"),
+})
+KASALAR["Togg T10X"] = ("", {
+    "T10X (2023-2026)": (2023, 2026, "Arkadan itişli elektrik", "218 hp"),
+    
+})
+KASALAR["Tesla Model Y"] = ("", {
+    "Model Y (2022-2026)": (2022, 2026, "Arkadan itişli elektrik", "295 hp"),
+})
+KASALAR["Tesla Model S"] = ("", {
+    "Model S (2014-2026)": (2014, 2026, "Çift motorlu elektrik", "670 hp"),
+})
+KASALAR["Tesla Model X"] = ("", {
+    "Model X (2016-2026)": (2016, 2026, "Çift motorlu elektrik", "670 hp"),
+})
 
 def slug_bul(ad, adres):
     if adres:

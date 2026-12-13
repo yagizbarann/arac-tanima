@@ -3,20 +3,29 @@ import numpy as np
 import cv2
 import torch
 from PIL import Image, ImageOps
-from tanima import ARACLAR, clip_yukle, renk_goster
-from kasa import KASALAR, ilan_linkleri
+from tanima import ARACLAR, clip_yukle, renk_goster, model_skorlari, govde_olasiliklari
+from kasa import KASALAR, ilan_linkleri, kasa_tahmin
 from plaka import plaka_bul
+from yolculuk import yolculuk_goster
 import re
 
 
+def skorlar_al(araba):
+    anahtar = ("skorlar_v2", araba.size, hash(araba.tobytes()))
+    if anahtar not in st.session_state:
+        st.session_state[anahtar] = model_skorlari(araba)
+    return st.session_state[anahtar]
+
+
 def model_tahmin(araba):
-    model, islemci = clip_yukle()
-    metinler = [f"a photo of a {a}" for a in ARACLAR]
-    girdi = islemci(text=metinler, images=araba, return_tensors="pt", padding=True)
-    with torch.no_grad():
-        return model(**girdi).logits_per_image.argmax().item()
-
-
+    skorlar = skorlar_al(araba)
+    markalar = {}
+    for ad, s in zip(ARACLAR, skorlar):
+        marka = ad.split()[0]
+        markalar[marka] = markalar.get(marka, 0) + s
+    en_marka = max(markalar, key=markalar.get)
+    return max((i for i, a in enumerate(ARACLAR) if a.split()[0] == en_marka),
+               key=lambda i: skorlar[i])
 def arac_karti(no, arabayi_bul):
     bilgi = {"Model": "-", "Yıllar": "-", "Motor": "-", "Yakıt": "-",
              "Güç": "-", "Fiyat": "-"}
@@ -39,9 +48,15 @@ def arac_karti(no, arabayi_bul):
 
     st.image(araba)
     renk_goster(araba)
+    foto = hash(araba.tobytes())
     ad = st.selectbox("Model (yanlışsa düzelt)", ARACLAR,
-                      index=model_tahmin(araba), key=f"model{no}")
+                      index=model_tahmin(araba), key=f"model{no}_{foto}")
     bilgi["Model"] = ad
+    with st.expander("Tahmin yüzdeleri", expanded=True):
+        skorlar = skorlar_al(araba)
+        for i in sorted(range(len(ARACLAR)), key=lambda i: -skorlar[i])[:5]:
+            st.progress(min(skorlar[i], 1.0),
+                    text=f"{ARACLAR[i]}: %{skorlar[i] * 100:.0f}")
     fiyat = st.number_input("En fazla fiyat (TL)", min_value=0, step=10000, key=f"fiyat{no}")
     if fiyat:
         bilgi["Fiyat"] = f"{fiyat:,} TL".replace(",", ".")
@@ -49,7 +64,7 @@ def arac_karti(no, arabayi_bul):
     if ad in KASALAR:
         adres, kasalar = KASALAR[ad]
         en, _ = kasa_tahmin(araba, ad, kasalar)
-        secim = st.selectbox("Kasa (tahmin, yanlışsa düzelt)", list(kasalar), index=en, key=f"kasa{no}")
+        secim = st.selectbox("Kasa (tahmin, yanlışsa düzelt)", list(kasalar), index=en, key=f"kasa{no}_{ad}_{foto}")
         ilk, son, motor, guc = kasalar[secim]
         bilgi.update({"Yıllar": f"{ilk}-{son}", "Motor": motor,
                       "Yakıt": motor.split()[-1], "Güç": guc})
@@ -85,30 +100,37 @@ def ortalama(yazi):
 def oneri_goster(bir, iki):
     st.subheader("Yakıt masrafı ve sistem önerisi")
     st.caption("Varsayılan litre fiyatları: Burdur, 11 Aralık 2026")
-    c1, c2, c3 = st.columns(3)
+    c1, c2, c3, c4 = st.columns(4)
     benzin = c1.number_input("Benzin (TL/L)", value=74.80, step=0.10)
     motorin = c2.number_input("Motorin (TL/L)", value=88.10, step=0.10)
-    km = c3.number_input("Yıllık km", value=15000, step=1000)
+    elektrik = c3.number_input("Elektrik (TL/kWh)", value=3.24, step=0.10)
+    km = c4.number_input("Yıllık km", value=15000, step=1000)
 
-    # model: (yaklaşık tüketim L/100 km, konfor 1-10)
+    
     varsayilan = {
         "BMW 3 Series": (5.8, 9), "Volkswagen Golf": (5.2, 8),
         "Fiat Egea": (6.5, 6), "Toyota Corolla": (6.5, 7),
         "Honda Civic": (6.8, 7), "Renault Clio": (5.0, 6),
+        "Tesla Model 3": (15.0, 8), "Tesla Model Y": (16.0, 8),
+        "Tesla Model S": (18.0, 9), "Tesla Model X": (19.5, 9),
+        "Togg T10X": (17.0, 8),
     }
     araclar = []
+    hesaplar = []
     for no, (sutun, bilgi) in enumerate(zip(st.columns(2), [bir, iki]), 1):
         ad = bilgi["Model"]
         tuketim, konfor = varsayilan.get(ad, (6.5, 7))
         fiyat = sutun.number_input(f"{no}. araç ilan fiyatı (TL)", min_value=0, step=10000)
-        tuketim = sutun.number_input(f"{no}. araç tüketimi (L/100 km)", 3.0, 20.0, tuketim, key=f"t{no}{ad}")
-        litre = motorin if bilgi["Yakıt"] == "dizel" else benzin
-        masraf = km / 100 * tuketim * litre
+        tuketim = sutun.number_input(f"{no}. araç tüketimi (L veya kWh / 100 km)", 3.0, 20.0, tuketim, key=f"t{no}{ad}")
+        birim = {"dizel": motorin, "elektrik": elektrik}.get(bilgi["Yakıt"], benzin)
+        masraf = km / 100 * tuketim * birim
         if bilgi["Yakıt"] != "-":
             tutar = f"{masraf:,.0f}".replace(",", ".")
             sutun.metric(f"Yıllık yakıt ({bilgi['Yakıt']})", f"{tutar} TL")
         araclar.append((ad, fiyat, masraf, konfor, ortalama(bilgi["Yıllar"])))
+        hesaplar.append((ad, bilgi["Yakıt"], tuketim, birim))
 
+    yolculuk_goster(hesaplar)
     if not all(a[1] and a[4] for a in araclar):
         st.info("Öneri için iki aracın kasa bilgisi ve ilan fiyatı gerekli.")
         return
