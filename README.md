@@ -68,7 +68,7 @@ K-Means kümeleme ile aracın baskın renkleri bulunur, renk adı ve yüzdesiyle
 ### 7. Kasa tahmini ve ilan bağlantıları
 Model tahmin edildikten sonra CLIP, o modelin kasalarından (nesillerinden) hangisine benzediğini tahmin eder. Kullanıcı kasayı listeden değiştirebilir. Seçilen kasanın model yılı aralığı, motor ve güç bilgisi gösterilir. 70 aracın hepsi için kasa bilgisi tanımlıdır.
 
-İlan siteleri için bağlantılar üretilir: BMW 3 Serisi, Golf ve Astra'da Sahibinden kategori sayfası yıl aralığıyla açılır, diğer modellerde arama sayfası açılır ve model yılı filtresi sitede seçilir. Arabam.com için model ve yıl aralığıyla arama bağlantısı oluşturulur.
+İlan siteleri için bağlantılar üretilir: Sahibinden bağlantısı otomobil kategorisinde seçilen modeli ve model yılı aralığını arar. Arabam.com için model ve yıl aralığıyla arama bağlantısı oluşturulur.
 
 ### 8. İki araç karşılaştırma, yakıt ve elektrik hesabı
 İki araç yüklenir, model ve kasa seçilir. Tablo, model yılı, motor ve güç bilgisini yan yana gösterir. Fiyat, yıllık masraf, konfor ve model yılı üzerinden basit bir puanlamayla hangi aracın daha avantajlı olduğu söylenir.

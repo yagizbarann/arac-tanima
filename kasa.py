@@ -67,12 +67,14 @@ def slug_bul(ad, adres):
 def ilan_linkleri(ad, adres, ilk, son, fiyat=0):
     slug = slug_bul(ad, adres)
     arama = ad.replace("Series", "Serisi").replace("-Class", " Serisi").replace(" ", "+")
+    yil = f"a5_min={ilk}&a5_max={son}"
     if slug:
-        sahibinden = f"https://www.sahibinden.com/{slug}?a5_min={ilk}&a5_max={son}"
-        if fiyat:
-            sahibinden += f"&price_max={fiyat}"
+        sahibinden = f"https://www.sahibinden.com/{slug}?{yil}"
     else:
-        sahibinden = f"https://www.sahibinden.com/kelime-ile-arama?query_text={arama}"
+        sahibinden = (f"https://www.sahibinden.com/otomobil"
+                      f"?query_text_mf={arama}&query_text={arama}&{yil}")
+    if fiyat:
+        sahibinden += f"&price_max={fiyat}"
     arabam = (f"https://www.arabam.com/ikinci-el/otomobil?searchText={arama}"
               f"&minyear={ilk}&maxyear={son}")
     if fiyat:
@@ -119,4 +121,3 @@ def kasa_goster(model_adi, araba=None):
     sahibinden, arabam = ilan_linkleri(model_adi, adres, ilk, son)
     st.link_button("Sahibinden'de bu kasayı gör", sahibinden)
     st.link_button("Arabam.com'da bu kasayı gör", arabam)
-    st.caption(f"Sahibinden'de model yılı filtresini {ilk}-{son} olarak seç.")
