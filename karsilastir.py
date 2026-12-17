@@ -26,6 +26,11 @@ def model_tahmin(araba):
     en_marka = max(markalar, key=markalar.get)
     return max((i for i, a in enumerate(ARACLAR) if a.split()[0] == en_marka),
                key=lambda i: skorlar[i])
+def standart_boyut(resim, genislik=800, yukseklik=500):
+    resim = ImageOps.contain(resim, (genislik, yukseklik))
+    zemin = Image.new("RGB", (genislik, yukseklik), (27, 33, 44))
+    zemin.paste(resim, ((genislik - resim.width) // 2, (yukseklik - resim.height) // 2))
+    return zemin
 def arac_karti(no, arabayi_bul):
     bilgi = {"Model": "-", "Yıllar": "-", "Motor": "-", "Yakıt": "-",
              "Güç": "-", "Fiyat": "-"}
@@ -46,7 +51,7 @@ def arac_karti(no, arabayi_bul):
         dizi[y:y + h, x:x + w] = cv2.GaussianBlur(dizi[y:y + h, x:x + w], (0, 0), max(8, w // 10))
     araba = Image.fromarray(dizi).crop(koordinat)
 
-    st.image(araba)
+    st.image(standart_boyut(araba))
     renk_goster(araba)
     foto = hash(araba.tobytes())
     ad = st.selectbox("Model (yanlışsa düzelt)", ARACLAR,

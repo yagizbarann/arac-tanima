@@ -36,7 +36,7 @@ flowchart LR
 ## ✨ Özellikler
 
 ### 1. Araç tespiti ve marka-model tahmini
-YOLO fotoğraftaki aracı bulup kutuya alır ve kırpar. CLIP, kırpılan aracı 70 araçlık listeyle karşılaştırır. Önce marka seçilir, sonra o markanın modelleri arasından karar verilir. Gövde tipi (sedan, hatchback, SUV) de tahmin edilip benzer modellerin ayrılmasına yardım eder. Güven düşükse kullanıcı uyarılır, model elle düzeltilebilir.
+YOLO fotoğraftaki aracı bulup kutuya alır ve kırpar. CLIP, kırpılan aracı 70 araçlık listeyle karşılaştırır. Önce marka seçilir, sonra o markanın modelleri arasından karar verilir. Gövde tipi (sedan, hatchback, SUV) de tahmin edilip benzer modellerin ayrılmasına yardım eder. Güven düşükse kullanıcı uyarılır, model elle düzeltilebilir. Yüklenen fotoğraflar ekranda standart boyutlu bir kutuya oturtulur.
 
 ![Araç tespiti](tespit.png)
 
@@ -66,10 +66,32 @@ K-Means kümeleme ile aracın baskın renkleri bulunur, renk adı ve yüzdesiyle
 ![Renk paleti](palet.png)
 
 ### 7. Kasa tahmini ve ilan bağlantıları
-Model tahmin edildikten sonra CLIP, o modelin kasalarından (nesillerinden) hangisine benzediğini tahmin eder. Kullanıcı kasayı listeden değiştirebilir. Seçilen kasanın model yılı aralığı, motor ve güç bilgisi gösterilir; Sahibinden ve arabam.com için arama bağlantıları üretilir. 70 aracın hepsi için kasa bilgisi tanımlıdır.
+Model tahmin edildikten sonra CLIP, o modelin kasalarından (nesillerinden) hangisine benzediğini tahmin eder. Kullanıcı kasayı listeden değiştirebilir. Seçilen kasanın model yılı aralığı, motor ve güç bilgisi gösterilir. 70 aracın hepsi için kasa bilgisi tanımlıdır.
 
-### 8. İki araç karşılaştırma ve yolculuk hesaplayıcı
-İki araç yüklenir, model ve kasa seçilir. Tablo; yıllık yakıt (benzin, dizel) veya elektrik masrafını ve basit bir puanlamayı (fiyat, masraf, konfor, model yılı) gösterir. Yolculuk hesaplayıcı, girilen mesafede harcanan yakıt ya da enerjiyi ve maliyeti hesaplar. Elektrikli araçlarda batarya kapasitesine göre menzil ve şarj sayısı da çıkar.
+İlan siteleri için bağlantılar üretilir: BMW 3 Serisi, Golf ve Astra'da Sahibinden kategori sayfası yıl aralığıyla açılır, diğer modellerde arama sayfası açılır ve model yılı filtresi sitede seçilir. Arabam.com için model ve yıl aralığıyla arama bağlantısı oluşturulur.
+
+### 8. İki araç karşılaştırma, yakıt ve elektrik hesabı
+İki araç yüklenir, model ve kasa seçilir. Tablo, model yılı, motor ve güç bilgisini yan yana gösterir. Fiyat, yıllık masraf, konfor ve model yılı üzerinden basit bir puanlamayla hangi aracın daha avantajlı olduğu söylenir.
+
+**Yıllık masraf** yakıt türüne göre hesaplanır:
+
+| Yakıt | Birim fiyat | Tüketim birimi |
+|---|---|---|
+| Benzin | TL/L (Burdur, 11 Aralık 2026 fiyatı) | L / 100 km |
+| Dizel | TL/L | L / 100 km |
+| Elektrik | TL/kWh (ev şarjı, varsayılan 3,24) | kWh / 100 km |
+
+Formül: `masraf = yıllık km / 100 × tüketim × birim fiyat`. Fiyatlar ve tüketim değerleri kutulardan değiştirilebilir.
+
+**Yolculuk hesaplayıcı:** Girilen mesafe (km) için harcanan yakıt ya da enerji ve toplam maliyet hesaplanır. Elektrikli araçlarda (Tesla Model 3, Y, S, X ve Togg T10X) ek olarak batarya kapasitesine göre tam şarjla menzil (`menzil = batarya / tüketim × 100`) ve mesafe için gereken şarj sayısı gösterilir. Menzil teorik değerdir, kışın ve yüksek hızda düşer.
+
+Elektrikli araç için yıllık masraf (kWh fiyatıyla):
+
+![Elektrikli araç masrafı](elektrik.png)
+
+Yolculuk hesaplayıcı, menzil ve şarj sayısı:
+
+![Yolculuk hesaplayıcı](yolculuk.png)
 
 ![Karşılaştırma 1](karsilastirma1.png)
 
@@ -124,7 +146,7 @@ arkaplan.jpg     arka plan fotoğrafı
 - Model yalnızca tanımlı 70 araçlık listedeki modelleri tanır. Listede olmayan araçlarda en benzeyenini seçer.
 - CLIP yeni çıkan modelleri (ör. Togg) iyi tanımaz. Bunun için referans fotoğraf yöntemi eklenmiştir.
 - Kasa ve gövde tipi tahmini kabadır, kullanıcı düzeltebilir. Küçük ve net olmayan fotoğraflarda hata artar.
-- Teknik bilgiler, tüketim ve konfor değerleri yaklaşıktır. Elektrik fiyatı ev şarjı varsayımıdır.
+- Teknik bilgiler, tüketim ve konfor değerleri yaklaşıktır. Elektrik fiyatı ev şarjı varsayımıdır, halka açık hızlı şarj istasyonları daha pahalı olabilir. Batarya kapasiteleri yaklaşıktır.
 - Fiyatlar otomatik çekilmez, ilan sitelerine arama bağlantısı verilir.
 - Öneri, yapay zekâ değil basit bir ağırlıklı puanlama formülüdür.
 

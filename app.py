@@ -8,7 +8,7 @@ from tanima import tahmin_goster, renk_goster
 from deney import deney_goster
 from plaka import plaka_gizle
 from tema import tema_uygula
-from karsilastir import karsilastir_goster
+from karsilastir import karsilastir_goster, standart_boyut
 from isi import isi_goster
 from renk import palet_goster
 
@@ -66,7 +66,7 @@ if araba is None:
     st.stop()
 
 sol, sag = st.columns([3, 2], gap="large")
-sol.image(kutu_ciz(dizi, koordinat), caption="Tespit edilen araç")
+sol.image(standart_boyut(Image.fromarray(kutu_ciz(dizi, koordinat))), caption="Tespit edilen araç")
 with sag:
     model_adi = tahmin_goster(araba)
     renk_goster(araba)

@@ -29,7 +29,7 @@ KASALAR = {
         "10. nesil (2016-2021)": (2016, 2021, "1.6 benzin", "125 hp"),
         "11. nesil (2022-2026)": (2022, 2026, "1.5 turbo benzin", "129 hp"),
     }),
-    "Renault Clio": ("renault-clio", {
+    "Renault Clio": ("renault-clio", { 
         "Clio 4 (2012-2019)": (2012, 2019, "1.5 dCi dizel", "75-90 hp"),
         "Clio 5 (2019-2026)": (2019, 2026, "1.0 TCe benzin", "90-100 hp"),
     }),
@@ -54,13 +54,15 @@ KASALAR["Tesla Model X"] = ("", {
     "Model X (2016-2026)": (2016, 2026, "Çift motorlu elektrik", "670 hp"),
 })
 
-def slug_bul(ad, adres):
-    if adres:
-        return adres
-    if ad.split()[0] in ("Mercedes", "Tesla", "Togg"):
-        return ""
-    return ad.lower().replace("series", "serisi").replace(" ", "-")
+GECERLI_ADRES = {
+    "BMW 3 Series": "bmw-3-serisi",
+    "Volkswagen Golf": "volkswagen-golf",
+    "Opel Astra": "opel-astra",
+}
 
+
+def slug_bul(ad, adres):
+    return GECERLI_ADRES.get(ad, "")
 
 def ilan_linkleri(ad, adres, ilk, son, fiyat=0):
     slug = slug_bul(ad, adres)
@@ -117,3 +119,4 @@ def kasa_goster(model_adi, araba=None):
     sahibinden, arabam = ilan_linkleri(model_adi, adres, ilk, son)
     st.link_button("Sahibinden'de bu kasayı gör", sahibinden)
     st.link_button("Arabam.com'da bu kasayı gör", arabam)
+    st.caption(f"Sahibinden'de model yılı filtresini {ilk}-{son} olarak seç.")
