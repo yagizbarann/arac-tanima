@@ -74,5 +74,5 @@ def bilgi_goster(model_adi):
         d3.metric("Kasa sayısı", len(kasalar))
 
     if model_adi in TURKIYE_URETIMI:
-        st.success("🇹🇷 Bu model Türkiye'de üretilen (ya da üretilmiş) modellerden biri.")
+        st.success("🇹🇷 Bu modelin bazı kasaları Türkiye'de üretildi (ya da üretiliyor).")
     st.caption("Sınıf, marka ülkesi ve üretim bilgisi yaklaşıktır, resmi kaynaklardan doğrulanabilir.")
