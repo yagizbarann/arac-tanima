@@ -97,7 +97,10 @@ Yolculuk hesaplayıcı, menzil ve şarj sayısı:
 
 ![Karşılaştırma 2](karsilastirma2.png)
 
-### 9. Referans fotoğrafla eşleştirme (isteğe bağlı)
+### 9. Araç bilgi kartı
+Tanınan model için marka ülkesi, sınıf (segment), gövde tipi, üretim yılları, yakıt türleri, kasa sayısı ve Türkiye'de üretilip üretilmediği bilgisi gösterilir. Bilgilerin bir kısmı kasa verisinden hesaplanır, bir kısmı yaklaşıktır.
+
+### 10. Referans fotoğrafla eşleştirme (isteğe bağlı)
 CLIP'in tanımadığı yeni modeller için `referans/Model_Adi/` klasörüne örnek fotoğraflar konabilir. Yüklenen fotoğraf bu referanslarla karşılaştırılır, benzerlik yeterliyse model buna göre belirlenir. Telif nedeniyle bu klasör depoya dahil edilmemiştir.
 
 ## 🧰 Kullanılan yöntemler
@@ -140,6 +143,7 @@ renk.py          K-Means renk paleti
 tema.py          tasarım
 arkaplan.jpg     arka plan fotoğrafı
 .streamlit/      tema ayarları (config.toml)
+bilgi.py         araç bilgi kartı (marka ülkesi, sınıf, üretim)
 ```
 
 ## ⚠️ Sınırlılıklar

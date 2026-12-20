@@ -11,6 +11,7 @@ from tema import tema_uygula
 from karsilastir import karsilastir_goster, standart_boyut
 from isi import isi_goster
 from renk import palet_goster
+from bilgi import bilgi_goster
 
 @st.cache_resource
 def model_yukle():
@@ -71,7 +72,7 @@ with sag:
     model_adi = tahmin_goster(araba)
     renk_goster(araba)
 
-t1, t2, t3, t4, t5 = st.tabs(["🔧 Kasa ve ilanlar", "🖼️ Görüntü işleme", "🧪 Laboratuvar", "🔥 Isı haritası", "🎨 Renk paleti"])
+t1, t2, t3, t4, t5, t6 = st.tabs(["🔧 Kasa ve ilanlar", "🖼️ Görüntü işleme", "🧪 Laboratuvar", "🔥 Isı haritası", "🎨 Renk paleti", "ℹ️ Araç bilgisi"])
 with t1:
     kasa_goster(model_adi, araba)
 with t2:
@@ -90,3 +91,5 @@ with t4:
     isi_goster(araba)
 with t5:
     palet_goster(araba)
+with t6:
+    bilgi_goster(model_adi)
