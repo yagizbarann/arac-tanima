@@ -70,6 +70,8 @@ Model tahmin edildikten sonra CLIP, o modelin kasalarından (nesillerinden) hang
 
 İlan siteleri için bağlantılar üretilir: Sahibinden bağlantısı otomobil kategorisinde seçilen modeli ve model yılı aralığını arar. Arabam.com için model ve yıl aralığıyla arama bağlantısı oluşturulur.
 
+![Kasa tahmini ve ilan bağlantıları](kasa.png)
+
 ### 8. İki araç karşılaştırma, yakıt ve elektrik hesabı
 İki araç yüklenir, model ve kasa seçilir. Tablo, model yılı, motor ve güç bilgisini yan yana gösterir. Fiyat, yıllık masraf, konfor ve model yılı üzerinden basit bir puanlamayla hangi aracın daha avantajlı olduğu söylenir.
 
@@ -85,20 +87,14 @@ Formül: `masraf = yıllık km / 100 × tüketim × birim fiyat`. Fiyatlar ve t�
 
 **Yolculuk hesaplayıcı:** Girilen mesafe (km) için harcanan yakıt ya da enerji ve toplam maliyet hesaplanır. Elektrikli araçlarda (Tesla Model 3, Y, S, X ve Togg T10X) ek olarak batarya kapasitesine göre tam şarjla menzil (`menzil = batarya / tüketim × 100`) ve mesafe için gereken şarj sayısı gösterilir. Menzil teorik değerdir, kışın ve yüksek hızda düşer.
 
-Elektrikli araç için yıllık masraf (kWh fiyatıyla):
-
-![Elektrikli araç masrafı](elektrik.png)
-
-Yolculuk hesaplayıcı, menzil ve şarj sayısı:
-
-![Yolculuk hesaplayıcı](yolculuk.png)
-
 ![Karşılaştırma 1](karsilastirma1.png)
 
 ![Karşılaştırma 2](karsilastirma2.png)
 
 ### 9. Araç bilgi kartı
 Tanınan model için marka ülkesi, sınıf (segment), gövde tipi, üretim yılları, yakıt türleri, kasa sayısı ve Türkiye'de üretilip üretilmediği bilgisi gösterilir. Bilgilerin bir kısmı kasa verisinden hesaplanır, bir kısmı yaklaşıktır.
+
+![Araç bilgi kartı](bilgi.png)
 
 ### 10. Referans fotoğrafla eşleştirme (isteğe bağlı)
 CLIP'in tanımadığı yeni modeller için `referans/Model_Adi/` klasörüne örnek fotoğraflar konabilir. Yüklenen fotoğraf bu referanslarla karşılaştırılır, benzerlik yeterliyse model buna göre belirlenir. Telif nedeniyle bu klasör depoya dahil edilmemiştir.
