@@ -42,7 +42,7 @@ SEGMENT = {
     "Fiat Doblo": "Hafif ticari (kombi)",
 }
 
-# Türkiye'de üretilen ya da üretilmiş modeller (hafızadan, doğrulanmalı)
+# Türkiye'de üretilen ya da üretilmiş modeller (haber ve üretici sitelerinden doğrulandı)
 TURKIYE_URETIMI = {
     "Fiat Egea", "Fiat Doblo", "Fiat Linea", "Renault Clio", "Renault Megane",
     "Renault Fluence", "Toyota Corolla", "Toyota C-HR", "Hyundai i20", "Hyundai i10",
