@@ -1,7 +1,7 @@
 import streamlit as st
 from kasa_ek import EK
 import torch
-from tanima import clip_yukle
+from tanima import clip_yukle, GOVDE
 
 KASALAR = {
     "BMW 3 Series": ("bmw-3-serisi", {
@@ -54,29 +54,48 @@ KASALAR["Tesla Model X"] = ("", {
     "Model X (2016-2026)": (2016, 2026, "Çift motorlu elektrik", "670 hp"),
 })
 
-GECERLI_ADRES = {
-    "BMW 3 Series": "bmw-3-serisi",
-    "Volkswagen Golf": "volkswagen-golf",
-    "Opel Astra": "opel-astra",
+# Kurala uymayan Sahibinden adresleri. Yanlış açılan bir model olursa doğrusunu buraya yaz.
+OZEL_ADRES = {
+    "Fiat Doblo": "minivan-panelvan-fiat-doblo-combi",
+    "Fiat 500": "fiat-500-ailesi",
+    # Tesla'nın SUV'ları da Sahibinden'de otomobil kategorisinde
+    "Tesla Model Y": "tesla-model-y",
+    "Tesla Model X": "tesla-model-x",
 }
 
 
-def slug_bul(ad, adres):
-    return GECERLI_ADRES.get(ad, "")
+def suv_mu(ad):
+    return GOVDE.get(ad) == "suv"
+
+
+def model_slug(ad):
+    """"Mercedes C-Class" -> "mercedes-benz-c-serisi", "Hyundai Tucson" -> "hyundai-tucson" """
+    ad = ad.replace("Mercedes", "Mercedes-Benz").replace("-Class", " Serisi").replace("Series", "Serisi")
+    return ad.lower().replace(" ", "-")
+
+
+def slug_bul(ad, adres=""):
+    if ad in OZEL_ADRES:
+        return OZEL_ADRES[ad]
+    # Sahibinden'de SUV'lar ayrı kategoride
+    return ("arazi-suv-pickup-" if suv_mu(ad) else "") + model_slug(ad)
+
 
 def ilan_linkleri(ad, adres, ilk, son, fiyat=0):
     slug = slug_bul(ad, adres)
-    arama = ad.replace("Series", "Serisi").replace("-Class", " Serisi").replace(" ", "+")
-    yil = f"a5_min={ilk}&a5_max={son}"
-    if slug:
-        sahibinden = f"https://www.sahibinden.com/{slug}?{yil}"
-    else:
-        sahibinden = (f"https://www.sahibinden.com/otomobil"
-                      f"?query_text_mf={arama}&query_text={arama}&{yil}")
+    # Yıl filtresinin kodu kategoriye göre değişiyor: otomobilde a5, SUV'da a277
+    yil = "a277" if slug.startswith("arazi-suv-pickup-") else "a5"
+    sahibinden = f"https://www.sahibinden.com/{slug}?{yil}_min={ilk}&{yil}_max={son}"
     if fiyat:
         sahibinden += f"&price_max={fiyat}"
-    arabam = (f"https://www.arabam.com/ikinci-el/otomobil?searchText={arama}"
-              f"&minyear={ilk}&maxyear={son}")
+
+    if suv_mu(ad) and not ad.startswith("Tesla"):
+        arabam = (f"https://www.arabam.com/ikinci-el/arazi-suv-pick-up/{model_slug(ad)}"
+                  f"?minyear={ilk}&maxyear={son}")
+    else:
+        arama = ad.replace("Series", "Serisi").replace("-Class", " Serisi").replace(" ", "+")
+        arabam = (f"https://www.arabam.com/ikinci-el/otomobil?searchText={arama}"
+                  f"&minyear={ilk}&maxyear={son}")
     if fiyat:
         arabam += f"&maxprice={fiyat}"
     return sahibinden, arabam
