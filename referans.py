@@ -3,7 +3,6 @@ import torch
 import streamlit as st
 from PIL import Image
 
-# Her araç için referans/ klasörüne bir alt klasör açılır: referans/Togg_T10X/1.jpg ...
 REF_KLASOR = Path(__file__).with_name("referans")
 REF_ESIK = 0.85 
 

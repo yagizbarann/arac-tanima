@@ -21,7 +21,7 @@ def plaka_bul(dizi, koordinat):
         return None
     en_iyi = int(kutular.conf.argmax())
     a, b, c, d = [int(v) for v in kutular.xyxy[en_iyi].tolist()]
-    pay = (d - b) // 5  # kenarlardan biraz taşır
+    pay = (d - b) // 5  
     a, b = max(0, a - pay), max(0, b - pay)
     return (x1 + a, y1 + b, c + pay - a, d + pay - b)
 

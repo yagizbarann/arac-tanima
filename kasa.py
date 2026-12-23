@@ -54,11 +54,9 @@ KASALAR["Tesla Model X"] = ("", {
     "Model X (2016-2026)": (2016, 2026, "Çift motorlu elektrik", "670 hp"),
 })
 
-# Kurala uymayan Sahibinden adresleri. Yanlış açılan bir model olursa doğrusunu buraya yaz.
 OZEL_ADRES = {
     "Fiat Doblo": "minivan-panelvan-fiat-doblo-combi",
     "Fiat 500": "fiat-500-ailesi",
-    # Tesla'nın SUV'ları da Sahibinden'de otomobil kategorisinde
     "Tesla Model Y": "tesla-model-y",
     "Tesla Model X": "tesla-model-x",
 }
@@ -77,13 +75,11 @@ def model_slug(ad):
 def slug_bul(ad, adres=""):
     if ad in OZEL_ADRES:
         return OZEL_ADRES[ad]
-    # Sahibinden'de SUV'lar ayrı kategoride
     return ("arazi-suv-pickup-" if suv_mu(ad) else "") + model_slug(ad)
 
 
 def ilan_linkleri(ad, adres, ilk, son, fiyat=0):
     slug = slug_bul(ad, adres)
-    # Yıl filtresinin kodu kategoriye göre değişiyor: otomobilde a5, SUV'da a277
     yil = "a277" if slug.startswith("arazi-suv-pickup-") else "a5"
     sahibinden = f"https://www.sahibinden.com/{slug}?{yil}_min={ilk}&{yil}_max={son}"
     if fiyat:

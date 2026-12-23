@@ -1,6 +1,3 @@
-# Ek modellerin kasa bilgileri (yaklaşık değerler).
-# Biçim: "Model": ("ilan sitesi adresi, yoksa boş", {"Kasa (yıllar)": (ilk, son, "motor", "güç")})
-# Motor yazısının SON kelimesi yakıt türüdür: dizel veya benzin.
 
 EK = {
     "BMW 1 Series": ("", {

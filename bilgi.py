@@ -9,7 +9,6 @@ MARKA_ULKE = {
     "Tesla": "ABD", "Volvo": "İsveç", "Mini": "İngiltere", "Togg": "Türkiye",
 }
 
-# Yaklaşık sınıflandırma (hafızadan, kesin değildir)
 SEGMENT = {
     "Fiat 500": "A (şehir aracı)", "Hyundai i10": "A (şehir aracı)",
     "Volkswagen Polo": "B (küçük)", "Seat Ibiza": "B (küçük)", "Skoda Fabia": "B (küçük)",
@@ -42,7 +41,6 @@ SEGMENT = {
     "Fiat Doblo": "Hafif ticari (kombi)",
 }
 
-# Türkiye'de üretilen ya da üretilmiş modeller (haber ve üretici sitelerinden doğrulandı)
 TURKIYE_URETIMI = {
     "Fiat Egea", "Fiat Doblo", "Fiat Linea", "Renault Clio", "Renault Megane",
     "Renault Fluence", "Toyota Corolla", "Toyota C-HR", "Hyundai i20", "Hyundai i10",
